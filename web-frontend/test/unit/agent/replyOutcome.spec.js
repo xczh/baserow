@@ -9,6 +9,7 @@ describe('replyOutcome', () => {
     ['trigger_off', 'agent.replyTriggerOff'],
     ['provider_auth_failed', 'agent.replyProviderAuthFailed'],
     ['provider_rate_limited', 'agent.replyProviderRateLimited'],
+    ['provider_out_of_credits', 'agent.replyProviderOutOfCredits'],
     ['provider_unavailable', 'agent.replyProviderUnavailable'],
     ['unknown', 'agent.replyFailed'],
   ])('a reply failed with %s shows %s', (errorCode, notice) => {
