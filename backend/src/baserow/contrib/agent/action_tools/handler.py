@@ -423,6 +423,8 @@ class AgentActionHandler:
                 and not import_export_config.is_template
                 and values.get("enabled", False)
             )
+            # Run-identity actions never carry an integration. Other actions
+            # retain workspace references only for copies within this instance.
             integration = (
                 None
                 if agent_action_type_registry.get(
@@ -432,7 +434,7 @@ class AgentActionHandler:
                     service_values.get("integration_id"),
                     id_mapping,
                     application_id=agent.id,
-                    keep_unmapped=False,
+                    import_export_config=import_export_config,
                 )
             )
             service = ServiceHandler().import_service(
