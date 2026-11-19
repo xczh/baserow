@@ -26,6 +26,7 @@ import {
 import {
   GenerativeAIWorkspaceSettingsType,
   SnapshotsWorkspaceSettingsType,
+  InvitationLinksWorkspaceSettingsType,
 } from '@baserow/modules/core/workspaceSettingsTypes'
 import {
   OpenAIModelType,
@@ -237,6 +238,10 @@ export default defineNuxtPlugin({
     registry.register(
       'workspaceSettings',
       new SnapshotsWorkspaceSettingsType(context)
+    )
+    registry.register(
+      'workspaceSettings',
+      new InvitationLinksWorkspaceSettingsType(context)
     )
 
     registry.register('generativeAIModel', new OpenAIModelType(context))

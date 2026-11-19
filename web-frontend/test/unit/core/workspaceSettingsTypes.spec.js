@@ -1,8 +1,10 @@
 import { describe, expect, test, vi } from 'vitest'
 
 import AIProviderWorkspaceSettings from '@baserow/modules/core/components/workspace/AIProviderWorkspaceSettings'
+import InvitationLinksTable from '@baserow/modules/core/components/settings/invitationLinks/InvitationLinksTable'
 import {
   GenerativeAIWorkspaceSettingsType,
+  InvitationLinksWorkspaceSettingsType,
   SnapshotsWorkspaceSettingsType,
 } from '@baserow/modules/core/workspaceSettingsTypes'
 
@@ -35,5 +37,37 @@ describe('SnapshotsWorkspaceSettingsType', () => {
 
     hasPermission.mockReturnValue(true)
     expect(settingsType.isEnabled(workspace)).toBe(true)
+  })
+})
+
+describe('InvitationLinksWorkspaceSettingsType', () => {
+  function createSettingsType({ featureFlag = true, canManage = [] } = {}) {
+    const targetTypes = canManage.map((value) => ({
+      canManageInvitationLinks: vi.fn().mockReturnValue(value),
+    }))
+    return new InvitationLinksWorkspaceSettingsType({
+      app: {
+        $i18n: { t: (key) => key },
+        $featureFlagIsEnabled: () => featureFlag,
+        $registry: { getAll: () => ({ ...targetTypes }) },
+      },
+    })
+  }
+
+  test('opens the invitation links of the workspace', () => {
+    const settingsType = createSettingsType()
+
+    expect(settingsType.getName()).toBe('invitationLinksSettings.tabTitle')
+    expect(settingsType.getIconClass()).toBe('iconoir-link')
+    expect(settingsType.getComponent()).toBe(InvitationLinksTable)
+  })
+
+  test.each([
+    [{ canManage: [false, true] }, true],
+    [{ canManage: [false, false] }, false],
+    [{ canManage: [] }, false],
+    [{ canManage: [true], featureFlag: false }, false],
+  ])('with %o it is enabled: %s', (options, expected) => {
+    expect(createSettingsType(options).isEnabled({ id: 1 })).toBe(expected)
   })
 })
