@@ -59,20 +59,28 @@ export function getPrivateLinkUrl(template, router, baseUrl) {
 }
 
 /**
- * 'sharing', 'private' or null. Only the author and admins know `listed`; anyone
- * else sees a listed template, unless they came through a private link.
+ * Whether a template is listed for everybody: an official one, or a user template
+ * the server says is listed.
  */
-export function getCopyLinkKind(template, { isPrivateLinkPage = false } = {}) {
+export function isListedTemplate(template) {
+  return (
+    (template?.type || 'official') === 'official' || template.listed === true
+  )
+}
+
+/**
+ * 'sharing', 'private' or null.
+ */
+export function getCopyLinkKind(template) {
   if (template?.state === 'blocked') {
     return null
   }
-  if (typeof template?.listed === 'boolean') {
-    if (template.listed) {
-      return 'sharing'
-    }
-    return template.private_link_token ? 'private' : null
+  if (isListedTemplate(template)) {
+    return 'sharing'
   }
-  return isPrivateLinkPage ? null : 'sharing'
+  return template?.listed === false && template.private_link_token
+    ? 'private'
+    : null
 }
 
 export function getTemplateLinkUrl(template, router, baseUrl) {

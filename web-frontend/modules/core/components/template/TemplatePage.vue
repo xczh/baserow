@@ -126,7 +126,10 @@ const publicTemplateList = ref(null)
 let selectingPublic = null
 
 const tab = ref('official')
-const pickedTab = ref(null)
+const leavesForTemplatePage = isPrivateLinkPage(route)
+const carriedTab = useState('template-picked-tab', () => null)
+const pickedTab = ref(carriedTab.value)
+carriedTab.value = null
 const tabs = computed(() => [
   {
     value: 'official',
@@ -165,7 +168,7 @@ watch(
   () => route.params.slug,
   (newSlug) => {
     // Ignores leaving the page, which would show the list until it's unmounted.
-    if (route.name === 'template') {
+    if (route.name === 'template' && !leavesForTemplatePage) {
       if (newSlug !== currentSlug.value) {
         pickedTab.value = null
       }
@@ -203,8 +206,12 @@ provide(
 
 function selectTemplate(template) {
   pickedTab.value = tab.value
-  currentSlug.value = template.slug
-  showList.value = false
+  if (leavesForTemplatePage) {
+    carriedTab.value = tab.value
+  } else {
+    currentSlug.value = template.slug
+    showList.value = false
+  }
   router.push({ name: 'template', params: { slug: template.slug } })
 }
 
