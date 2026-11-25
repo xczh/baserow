@@ -1,5 +1,6 @@
 from django.urls import include, path
 
+from ..integrations.microsoft_teams.api import urls as microsoft_teams_urls
 from .admin import urls as admin_urls
 from .agent_permissions import urls as agent_permissions_urls
 from .audit_log import urls as audit_log_urls
@@ -17,6 +18,10 @@ urlpatterns = [
     # Next to the core agent endpoints, which don't match these paths.
     path("agent/", include(agent_permissions_urls, namespace="agent_permissions")),
     path("teams/", include(teams_urls, namespace="teams")),
+    path(
+        "integrations/microsoft-teams/",
+        include(microsoft_teams_urls, namespace="microsoft_teams"),
+    ),
     path("role/", include(role_urls, namespace="role")),
     path("admin/", include(admin_urls, namespace="admin")),
     path("audit-log/", include(audit_log_urls, namespace="audit_log")),
