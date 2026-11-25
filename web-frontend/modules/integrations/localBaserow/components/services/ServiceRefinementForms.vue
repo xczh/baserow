@@ -1,127 +1,164 @@
 <template>
   <div>
-    <!-- Small screen: Buttons + Contexts -->
+    <!-- Small screen: Chips + popovers -->
     <div v-if="small" class="service-form__filter-buttons">
       <span class="service-form__filter-title">{{
         $t('serviceRefinementForms.refinements')
       }}</span>
-      <!-- Group Button -->
-      <a
-        v-if="showGroup"
-        ref="groupContextLink"
-        class="header__filter-link"
-        :class="{
-          'active active--success': hasActiveGroups,
-        }"
-        @click="openContextWithContent('group', $refs.groupContextLink)"
-      >
-        <i class="header__filter-icon iconoir-group"></i>
-        <span class="header__filter-name">{{ groupTitle }}</span>
-      </a>
+      <div class="service-form__refinement-chips">
+        <!-- Group Chip -->
+        <Chips
+          v-if="showGroup"
+          ref="groupContextLink"
+          type="button"
+          size="small"
+          class="service-form__refinement-chip"
+          icon="iconoir-group"
+          :active="hasActiveGroups"
+          :class="{
+            'service-form__refinement-chip--active': hasActiveGroups,
+            'service-form__refinement-chip--open': openPopover === 'group',
+          }"
+          @click="openContextWithContent('group', $refs.groupContextLink.$el)"
+        >
+          <span>{{ groupTitle }}</span>
+        </Chips>
 
-      <!-- Filter Button -->
-      <a
-        v-if="showFilter"
-        ref="filterContextLink"
-        class="header__filter-link"
-        :class="{
-          'active active--success': hasActiveFilters,
-        }"
-        @click="openContextWithContent('filter', $refs.filterContextLink)"
-      >
-        <i class="header__filter-icon iconoir-filter"></i>
-        <span class="header__filter-name">{{
-          $t(
-            'serviceRefinementForms.filterTabTitle',
-            {
-              count: filterCount,
-            },
-            filterCount
-          )
-        }}</span>
-      </a>
+        <!-- Filter Chip -->
+        <Chips
+          v-if="showFilter"
+          ref="filterContextLink"
+          type="button"
+          size="small"
+          class="service-form__refinement-chip"
+          icon="iconoir-filter"
+          :active="hasActiveFilters"
+          :class="{
+            'service-form__refinement-chip--active': hasActiveFilters,
+            'service-form__refinement-chip--open': openPopover === 'filter',
+          }"
+          @click="openContextWithContent('filter', $refs.filterContextLink.$el)"
+        >
+          <span>{{
+            $t('serviceRefinementForms.filterTabTitle', { count: 0 })
+          }}</span>
+          <span v-if="hasActiveFilters" class="service-form__refinement-count">
+            {{ filterCount }}
+          </span>
+        </Chips>
 
-      <!-- Sort Button -->
-      <a
-        v-if="showSort"
-        ref="sortContextLink"
-        class="header__filter-link"
-        :class="{
-          'active active--success': hasActiveSorts,
-        }"
-        @click="openContextWithContent('sort', $refs.sortContextLink)"
-      >
-        <i class="header__filter-icon iconoir-sort"></i>
-        <span class="header__filter-name">{{
-          $t(
-            'serviceRefinementForms.sortTabTitle',
-            {
-              count: sortCount,
-            },
-            sortCount
-          )
-        }}</span>
-      </a>
+        <!-- Sort Chip -->
+        <Chips
+          v-if="showSort"
+          ref="sortContextLink"
+          type="button"
+          size="small"
+          class="service-form__refinement-chip"
+          icon="iconoir-sort"
+          :active="hasActiveSorts"
+          :class="{
+            'service-form__refinement-chip--active': hasActiveSorts,
+            'service-form__refinement-chip--open': openPopover === 'sort',
+          }"
+          @click="openContextWithContent('sort', $refs.sortContextLink.$el)"
+        >
+          <span>{{
+            $t('serviceRefinementForms.sortTabTitle', { count: 0 })
+          }}</span>
+          <span v-if="hasActiveSorts" class="service-form__refinement-count">
+            {{ sortCount }}
+          </span>
+        </Chips>
 
-      <!-- Search Button -->
-      <a
-        v-if="showSearch"
-        ref="searchContextLink"
-        class="header__filter-link"
-        :class="{
-          'active active--success': hasActiveSearch,
-        }"
-        @click="openContextWithContent('search', $refs.searchContextLink)"
-      >
-        <i class="header__filter-icon iconoir-search"></i>
-        <span class="header__filter-name">{{
-          $t('serviceRefinementForms.searchTabTitle', {
-            count: hasActiveSearch ? 1 : 0,
-          })
-        }}</span>
-      </a>
+        <!-- Search Chip -->
+        <Chips
+          v-if="showSearch"
+          ref="searchContextLink"
+          type="button"
+          size="small"
+          class="service-form__refinement-chip"
+          icon="iconoir-search"
+          :active="hasActiveSearch"
+          :class="{
+            'service-form__refinement-chip--active': hasActiveSearch,
+            'service-form__refinement-chip--open': openPopover === 'search',
+          }"
+          @click="openContextWithContent('search', $refs.searchContextLink.$el)"
+        >
+          <span>{{
+            $t('serviceRefinementForms.searchTabTitle', { count: 0 })
+          }}</span>
+          <span v-if="hasActiveSearch" class="service-form__refinement-count">
+            1
+          </span>
+        </Chips>
+      </div>
 
       <!-- Additional Content Slot -->
       <slot name="additional-buttons"></slot>
 
-      <!-- Filter Context -->
+      <!-- Filter Popover -->
       <Context
         v-if="showFilter"
         ref="filterContext"
         class="service-form__context service-form__context--filter"
         overflow-scroll
         max-height-if-outside-viewport
+        @shown="openPopover = 'filter'"
+        @hidden="onPopoverHidden('filter')"
       >
-        <div class="service-form__context-content">
-          <span class="service-form__context-title">
-            {{ $t('serviceRefinementForms.filterTabTitle', { count: 0 }) }}
-          </span>
+        <div class="service-form__popover-header">
+          <div class="service-form__popover-title">
+            {{ $t('serviceRefinementForms.filterPopoverTitle') }}
+          </div>
+          <div class="service-form__popover-description">
+            {{ $t('serviceRefinementForms.filterPopoverDescription') }}
+          </div>
+        </div>
+        <div class="service-form__popover-body">
+          <div v-if="!hasAnyFilters" class="service-form__popover-empty">
+            <span class="service-form__popover-empty-icon">
+              <i class="iconoir-filter"></i>
+            </span>
+            <div class="service-form__popover-empty-title">
+              {{ $t('serviceRefinementForms.noFiltersTitle') }}
+            </div>
+            <div class="service-form__popover-empty-description">
+              {{
+                values.table_id
+                  ? $t('serviceRefinementForms.noFiltersDescription')
+                  : $t('serviceRefinementForms.noTableChosenForFiltering')
+              }}
+            </div>
+          </div>
           <LocalBaserowTableServiceConditionalForm
             v-if="values.table_id"
             v-model="values.filters"
             v-model:filter-groups="values.filter_groups"
             v-model:filter-type="values.filter_type"
             :fields="tableFields"
+            :show-empty-state="false"
           />
           <slot v-if="values.table_id" name="after-filter-form" />
-          <p v-if="!values.table_id">
-            {{ $t('serviceRefinementForms.noTableChosenForFiltering') }}
-          </p>
         </div>
       </Context>
 
-      <!-- Group Context -->
+      <!-- Group Popover -->
       <Context
         v-if="showGroup"
         ref="groupContext"
         class="service-form__context service-form__context--group"
         overflow-scroll
         max-height-if-outside-viewport
+        @shown="openPopover = 'group'"
+        @hidden="onPopoverHidden('group')"
       >
-        <div class="service-form__context-content">
-          <span class="service-form__context-title">
-            {{ $t('serviceRefinementForms.groupTabTitle', { count: 0 }) }}
-          </span>
+        <div class="service-form__popover-header">
+          <div class="service-form__popover-title">
+            {{ $t('serviceRefinementForms.groupPopoverTitle') }}
+          </div>
+        </div>
+        <div class="service-form__popover-body">
           <slot name="group-form"></slot>
           <p v-if="!values.table_id">
             {{ $t('serviceRefinementForms.noTableChosenForGrouping') }}
@@ -129,43 +166,74 @@
         </div>
       </Context>
 
-      <!-- Sort Context -->
+      <!-- Sort Popover -->
       <Context
         v-if="showSort"
         ref="sortContext"
         class="service-form__context service-form__context--sort"
         overflow-scroll
         max-height-if-outside-viewport
+        @shown="openPopover = 'sort'"
+        @hidden="onPopoverHidden('sort')"
       >
-        <div class="service-form__context-content">
-          <span class="service-form__context-title">
-            {{ $t('serviceRefinementForms.sortTabTitle', { count: 0 }) }}
-          </span>
+        <div class="service-form__popover-header">
+          <div class="service-form__popover-title">
+            {{ $t('serviceRefinementForms.sortPopoverTitle') }}
+          </div>
+          <div class="service-form__popover-description">
+            {{ $t('serviceRefinementForms.sortPopoverDescription') }}
+          </div>
+        </div>
+        <div class="service-form__popover-body">
+          <!-- A caller's own sort form, like a chart's, has its own empty choice. -->
+          <div
+            v-if="!hasActiveSorts && !$slots['sort-form']"
+            class="service-form__popover-empty"
+          >
+            <span class="service-form__popover-empty-icon">
+              <i class="iconoir-sort"></i>
+            </span>
+            <div class="service-form__popover-empty-title">
+              {{ $t('serviceRefinementForms.noSortsTitle') }}
+            </div>
+            <div class="service-form__popover-empty-description">
+              {{
+                values.table_id
+                  ? $t('serviceRefinementForms.noSortsDescription')
+                  : $t('serviceRefinementForms.noTableChosenForSorting')
+              }}
+            </div>
+          </div>
           <slot name="sort-form">
             <LocalBaserowTableServiceSortForm
               v-if="values.table_id"
               v-model="values.sortings"
               :fields="tableFields"
+              :show-empty-state="false"
             />
           </slot>
-          <p v-if="!values.table_id">
-            {{ $t('serviceRefinementForms.noTableChosenForSorting') }}
-          </p>
         </div>
       </Context>
 
-      <!-- Search Context -->
+      <!-- Search Popover -->
       <Context
         v-if="showSearch"
         ref="searchContext"
         class="service-form__context service-form__context--search"
         overflow-scroll
         max-height-if-outside-viewport
+        @shown="openPopover = 'search'"
+        @hidden="onPopoverHidden('search')"
       >
-        <div class="service-form__context-content">
-          <span class="service-form__context-title">
-            {{ $t('serviceRefinementForms.searchTabTitle', { count: 0 }) }}
-          </span>
+        <div class="service-form__popover-header">
+          <div class="service-form__popover-title">
+            {{ $t('serviceRefinementForms.searchPopoverTitle') }}
+          </div>
+          <div class="service-form__popover-description">
+            {{ $t('serviceRefinementForms.searchPopoverDescription') }}
+          </div>
+        </div>
+        <div class="service-form__popover-body">
           <InjectedFormulaInput
             v-model="values.search_query"
             small
@@ -320,6 +388,12 @@ export default {
       default: null,
     },
   },
+  data() {
+    return {
+      // The refinement whose popover is open, so its chip can show it.
+      openPopover: null,
+    }
+  },
   computed: {
     filterCount() {
       if (this.filterCountOverride !== null) {
@@ -358,6 +432,11 @@ export default {
     hasActiveGroups() {
       return this.groupCount > 0
     },
+    hasAnyFilters() {
+      return (
+        this.filterCount > 0 || (this.values.filter_groups?.length ?? 0) > 0
+      )
+    },
     hasActiveSearch() {
       return (
         this.values.search_query &&
@@ -370,14 +449,20 @@ export default {
       // Calculate horizontal offset based on context width
       switch (contentType) {
         case 'search':
-          return -400
         case 'sort':
+          return -360
         case 'group':
           return -320
         case 'filter':
-          return -660
+          return -460
         default:
           return 0
+      }
+    },
+    onPopoverHidden(contentType) {
+      // Another popover may already have opened by the time this one hides.
+      if (this.openPopover === contentType) {
+        this.openPopover = null
       }
     },
     openContextWithContent(contentType, targetElement) {
