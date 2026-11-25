@@ -417,6 +417,10 @@ class AutomationNodeType(
         # If we received any service values, prepare them.
         service_values = values.pop("service", None) or {}
         workflow = instance.workflow if instance else values.get("workflow", None)
+        if instance is None and workflow is not None:
+            service_values = service_type.with_default_integration(
+                service_values, user, workflow.automation
+            )
         prepared_service_values = service_type.prepare_values(
             service_values, user, service if instance else None
         )

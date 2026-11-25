@@ -173,6 +173,10 @@ class AgentActionService:
         defaults["inputs"] = validate_inputs(defaults["inputs"])
         initial_service.update(service_values or {})
         service_type = service_type_registry.get(service_type_name)
+        if not action_type.acts_as_run_identity:
+            initial_service = service_type.with_default_integration(
+                initial_service, user, agent
+            )
         prepared = self._prepare_service_values(
             user, agent, service_type, initial_service
         )

@@ -183,6 +183,7 @@ class UserSourceService:
             context=application,
         )
 
+        kwargs = user_source_type.with_default_integration(kwargs, user, application)
         prepared_values = user_source_type.prepare_values(kwargs, user)
         user_source_type.check_integration(application, prepared_values)
 
